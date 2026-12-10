@@ -43,7 +43,10 @@ def check_stock(url, marker):
     r = requests.get(url, headers=HEADERS, timeout=20)
     r.raise_for_status()
     text = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True).lower()
+    marker = marker.lower()
     if marker not in text:
+        print(f"  repère introuvable : '{marker}'")
+        print(f"  début de la page : {text[:200]}")
         return None
     out = any(t in text for t in OUT_OF_STOCK_TEXTS)
     buy = any(t in text for t in IN_STOCK_TEXTS)
