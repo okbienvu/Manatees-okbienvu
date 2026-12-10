@@ -40,8 +40,12 @@ HEADERS = {
 def check_stock(url, marker):
     """True = en stock, False = épuisé, None = page illisible/suspecte."""
     r = requests.get(url, headers=HEADERS, timeout=20)
+    soup = BeautifulSoup(r.text, "html.parser")
+    text = soup.get_text(" ", strip=True).lower()
+    print("DEBUG statut:", r.status_code, "| taille:", len(r.text))
+    print("DEBUG titre:", soup.title.string if soup.title else None)
+    print("DEBUG début:", text[:300])
     r.raise_for_status()
-    text = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True).lower()
     if marker not in text:
         return None
     if any(t in text for t in OUT_OF_STOCK_TEXTS):
