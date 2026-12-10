@@ -16,15 +16,16 @@ from bs4 import BeautifulSoup
 PRODUCTS = {
     "Manatees Plushie": (
         "https://store.rockstargames.com/fr/merchandise/buy-vice-city-manatees-plushie",
-        "manatees plushie",
+        "peluche vice city",
     ),
     "Manatees Football": (
         "https://store.rockstargames.com/fr/merchandise/buy-vice-city-manatees-football",
-        "manatees football",
+        "ballon de football américain vice city",
     ),
 }
 
 OUT_OF_STOCK_TEXTS = ["en rupture de stock", "out of stock", "sold out"]
+IN_STOCK_TEXTS = ["acheter maintenant", "ajouter au panier"]
 STATE_FILE = "state.json"
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "").strip()
 
@@ -38,19 +39,18 @@ HEADERS = {
 
 
 def check_stock(url, marker):
-    """True = en stock, False = épuisé, None = page illisible/suspecte."""
+    """True = en stock, False = épuisé, None = page illisible/incertaine."""
     r = requests.get(url, headers=HEADERS, timeout=20)
-    soup = BeautifulSoup(r.text, "html.parser")
-    text = soup.get_text(" ", strip=True).lower()
-    print("DEBUG statut:", r.status_code, "| taille:", len(r.text))
-    print("DEBUG titre:", soup.title.string if soup.title else None)
-    print("DEBUG début:", text[:300])
     r.raise_for_status()
+    text = BeautifulSoup(r.text, "html.parser").get_text(" ", strip=True).lower()
     if marker not in text:
         return None
-    if any(t in text for t in OUT_OF_STOCK_TEXTS):
+    out = any(t in text for t in OUT_OF_STOCK_TEXTS)
+    buy = any(t in text for t in IN_STOCK_TEXTS)
+    print(f"  indicateurs : rupture={out} | bouton achat={buy}")
+    if out:
         return False
-    return True
+    return True if buy else None
 
 
 def notify(title, message, click_url=None):
