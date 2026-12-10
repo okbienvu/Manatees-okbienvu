@@ -20,7 +20,7 @@ PRODUCTS = {
     ),
     "Manatees Football": (
         "https://store.rockstargames.com/fr/merchandise/buy-vice-city-manatees-football",
-        "ballon de football américain vice city",
+        "ballon de football",
     ),
 }
 
