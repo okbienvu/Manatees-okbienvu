@@ -58,7 +58,7 @@ def notify(title, message, click_url=None):
     if not NTFY_TOPIC:
         print("NTFY_TOPIC non défini : aucune notification envoyée.")
         return
-    eaders = {"Title": title}
+    headers = {"Title": title}
     if click_url:
         headers["Click"] = click_url
     requests.post(
